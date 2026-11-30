@@ -1,8 +1,8 @@
 ---
 title: 'Building modern data infrastructure'
 description: 'A deep dive on the parts of a modern data platform, from ingestion and storage to modeling, orchestration, governance, BI, and AI, and the questions a data leader should answer when building one from scratch.'
-pubDate: '2026-11-20'
-draft: true
+pubDate: '2026-11-30'
+draft: false
 deepDive: true
 terms: ['data-warehouse', 'data-lake', 'data-lakehouse', 'etl-vs-elt', 'dimensional-modeling', 'star-schema', 'data-quality', 'data-governance', 'data-catalog', 'data-lineage', 'semantic-layer', 'data-dictionary']
 ---
