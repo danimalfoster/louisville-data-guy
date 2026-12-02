@@ -6,7 +6,9 @@ type Props = HTMLAttributes<'a'>;
 const { href, class: className, ...props } = Astro.props;
 const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
 const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+// Compare without trailing slashes so /blog/ is active on /blog/ and on /blog/some-post/.
+const bare = (p: unknown) => String(p ?? '').replace(/\/+$/, '');
+const isActive = bare(href) === bare(pathname) || bare(href) === '/' + (subpath?.[0] || '');
 ---
 
 <a href={href} class:list={[className, { active: isActive }]} {...props}>
