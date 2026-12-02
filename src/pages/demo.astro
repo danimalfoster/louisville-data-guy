@@ -8,12 +8,13 @@ const REPO = 'https://github.com/danimalfoster/riverside-coffee-demo';
 
 <Layout
 	title="AI Chatbot Demo"
-	description="A live AI chatbot demo built on an MCP server: ask questions in plain English about a made-up Louisville coffee chain, and a Claude agent answers from a Snowflake warehouse modeled with dbt, through a read-only role."
+	description="A live AI chatbot demo: ask questions in plain English about a made-up Louisville coffee chain, and a Claude agent answers from Snowflake using the same read-only tools as an MCP server."
 >
 	<p>
-		I built this chatbot to show how an MCP server works. The server gives an AI assistant a small set of
-		tools for reading company data, and the database decides what it's allowed to see. The company
-		is Riverside Coffee Co., a coffee chain I made up, with 16 stores around Louisville and sales
+		I built this chatbot to show how an AI assistant can answer questions from company data through
+		a small set of tools, which is the job an MCP server does. It uses the same tools as the MCP
+		server I built for this project, set up a little differently so it can run on a public website
+		(more on that below). The company is Riverside Coffee Co., a coffee chain I made up, with 16 stores around Louisville and sales
 		data going back to June 2025. Every order, product, and customer in it is fake. Ask it
 		something in plain English and a Claude agent will look up the tables, write the SQL, run it on
 		Snowflake, and explain what it found. You can open each step to see the exact query it ran.
@@ -69,9 +70,34 @@ const REPO = 'https://github.com/danimalfoster/riverside-coffee-demo';
 		</li>
 		<li>This page streams the answer back as it's written.</li>
 	</ol>
+
+	<h2>How This Differs from an MCP Server</h2>
 	<p>
-		The tools are the same ones in the project's MCP server, which I also use from Claude Desktop.
-		The public version runs them on the service instead, so the Snowflake key never leaves it.
+		An MCP server is a standard way to hand tools to an AI app. You write the tools once, and any app
+		that speaks the Model Context Protocol (Claude Desktop, Claude Code, and a growing list of
+		others) can connect to the server and use them. This project has one. On my computer, Claude
+		Desktop starts it, and I can ask the same questions you can ask here, with the same query tools
+		doing the work. That's the setup I'd recommend for people inside a company, because everyone
+		uses the AI app they already have and the data team maintains one set of tools.
+	</p>
+	<p>
+		A public web page is a different situation. You don't have an MCP app pointed at my server, so
+		the page itself has to be the app. To use the MCP server here, I would have to put it on the
+		internet as its own service and lock it down so only my chatbot could call it, since anyone who
+		found it could otherwise query the database directly. That's another public service to secure,
+		host, and pay for, and it wouldn't change anything you see.
+	</p>
+	<p>
+		So the chat service runs the MCP server's tool code itself, as what Anthropic calls custom
+		tools. Claude asks for a tool, the service runs it, and the service sends back the result. The
+		queries, the read-only checks, and the table descriptions are the same code in both places. This
+		way has a few advantages for a public demo. The Snowflake key stays on one service that's never
+		exposed. The service sees every tool call, so it can show you the SQL, draw the charts, and
+		enforce the limits below. And there's one less thing running that could break or be abused.
+	</p>
+	<p>
+		If I were rolling this out at a company, I'd keep the MCP server as the main way in and use a
+		setup like this one only for a web chat that has to work for people without an AI app.
 	</p>
 
 	<h2>Guardrails</h2>
