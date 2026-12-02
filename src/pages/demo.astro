@@ -7,11 +7,13 @@ const REPO = 'https://github.com/danimalfoster/riverside-coffee-demo';
 ---
 
 <Layout
-	title="Ask a Coffee Chain's Data"
-	description="A live demo: ask questions in plain English about a made-up Louisville coffee chain, and a Claude agent answers from a Snowflake warehouse modeled with dbt, through a read-only role."
+	title="AI Chatbot Demo"
+	description="A live AI chatbot demo built on an MCP server: ask questions in plain English about a made-up Louisville coffee chain, and a Claude agent answers from a Snowflake warehouse modeled with dbt, through a read-only role."
 >
 	<p>
-		Riverside Coffee Co. is a coffee chain I made up, with 16 stores around Louisville and sales
+		I built this chatbot to show how an MCP server works. The server gives an AI assistant a small set of
+		tools for reading company data, and the database decides what it's allowed to see. The company
+		is Riverside Coffee Co., a coffee chain I made up, with 16 stores around Louisville and sales
 		data going back to June 2025. Every order, product, and customer in it is fake. Ask it
 		something in plain English and a Claude agent will look up the tables, write the SQL, run it on
 		Snowflake, and explain what it found. You can open each step to see the exact query it ran.
