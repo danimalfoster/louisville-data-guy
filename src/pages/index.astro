@@ -22,7 +22,7 @@ const topics = (await getTopics()).slice(0, 12);
 		<main>
 			<section class="hero">
 				<h1>
-					<a href="/about" class="hero-name">Dan</a> writes about <em>data management</em> and
+					<a href="/about/" class="hero-name">Dan</a> writes about <em>data management</em> and
 					putting <em>AI</em> to work on real company data.
 				</h1>
 				<div class="hero-sub">
@@ -30,7 +30,7 @@ const topics = (await getTopics()).slice(0, 12);
 					<p>
 						Data and AI leader in Louisville, Kentucky. Lately I'm connecting business teams to
 						their data through AI and MCP servers, with guardrails.
-						<span class="hero-links"><a href="/about">More about me</a> · <a href="/rss.xml">RSS</a></span>
+						<span class="hero-links"><a href="/about/">More about me</a> · <a href="/rss.xml">RSS</a></span>
 					</p>
 				</div>
 			</section>
@@ -59,7 +59,7 @@ const topics = (await getTopics()).slice(0, 12);
 
 			<h2 class="section-head">Latest writing</h2>
 			{recent.length === 0 ? <p>The first posts are on their way.</p> : <PostList posts={recent} />}
-			<p class="all-posts"><a href="/blog">All posts →</a></p>
+			<p class="all-posts"><a href="/blog/">All posts →</a></p>
 		</main>
 		<Footer />
 	</body>

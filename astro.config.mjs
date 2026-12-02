@@ -7,7 +7,10 @@ import { defineConfig, fontProviders } from 'astro/config';
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://louisvilledataguy.com',
-	integrations: [mdx(), sitemap()],
+	integrations: [mdx(), sitemap({
+		// Search is marked noindex, so keep it out of the sitemap too.
+		filter: (page) => !page.endsWith('/search/'),
+	})],
 	fonts: [
 		{
 			provider: fontProviders.local(),
