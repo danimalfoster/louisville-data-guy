@@ -1,0 +1,559 @@
+---
+import Layout from '../layouts/BlogPost.astro';
+
+// The chat service runs on Render. It holds the Anthropic and Snowflake keys, so this page never sees them.
+const CHAT_API = 'https://riverside-coffee-chat.onrender.com';
+const REPO = 'https://github.com/danimalfoster/riverside-coffee-demo';
+---
+
+<Layout
+	title="Ask a Coffee Chain's Data"
+	description="A live demo: ask questions in plain English about a made-up Louisville coffee chain, and a Claude agent answers from a Snowflake warehouse modeled with dbt, through a read-only role."
+>
+	<p>
+		Riverside Coffee Co. is a coffee chain I made up, with 16 stores around Louisville and sales
+		data going back to June 2025. Every order, product, and customer in it is fake. Ask it
+		something in plain English and a Claude agent will look up the tables, write the SQL, run it on
+		Snowflake, and explain what it found. You can open each step to see the exact query it ran.
+	</p>
+
+	<div class="chat" id="chat" data-api={CHAT_API}>
+		<div class="chat-log" id="chat-log" aria-live="polite">
+			<p class="chat-hint">Try one of these, or ask your own question.</p>
+			<div class="suggestions" id="suggestions">
+				<button type="button">Which region has the highest average ticket?</button>
+				<button type="button">How did the March 2026 price increase affect orders?</button>
+				<button type="button">Show weekly revenue for the two newest stores since they opened</button>
+				<button type="button">What sells best during the morning rush?</button>
+			</div>
+		</div>
+		<form class="chat-form" id="chat-form">
+			<label for="chat-q" class="sr-only">Your question</label>
+			<textarea
+				id="chat-q"
+				rows="2"
+				maxlength="500"
+				placeholder="Ask about sales, stores, products, or busy hours..."></textarea>
+			<button id="chat-send" type="submit">Ask</button>
+		</form>
+		<p class="chat-meta" id="chat-meta">Each chat gets six questions. Answers usually take 15 to 45 seconds.</p>
+		<noscript><p class="chat-meta">The chat needs JavaScript.</p></noscript>
+	</div>
+
+	<h2>How It Works</h2>
+	<p>
+		This is the same setup I write about on this blog, built small enough to run in public. The data
+		moves through these pieces, in order:
+	</p>
+	<ol>
+		<li>
+			A Python script generates the fake orders and loads them into Snowflake, with seasonality, a
+			price increase, two new store openings, and Derby week built in so there's something to find.
+		</li>
+		<li>
+			dbt cleans the raw tables and builds a small star schema (fact tables for orders and order
+			items, dimensions for stores, products, customers, and dates) plus a daily sales summary. The
+			column descriptions in dbt are copied into Snowflake, so the agent can read them.
+		</li>
+		<li>
+			The agent signs in as a reporting user whose role can only read those finished tables. It
+			can't see the raw data, and it can't change anything.
+		</li>
+		<li>
+			A small service on Render runs the conversation. It hands Claude (Sonnet 5.5, through Claude
+			Managed Agents) four tools: list the tables, describe a table, run a SELECT query, and draw a
+			chart. When Claude calls one, the service checks the request, runs it on Snowflake, and sends
+			back the result.
+		</li>
+		<li>This page streams the answer back as it's written.</li>
+	</ol>
+	<p>
+		The tools are the same ones in the project's MCP server, which I also use from Claude Desktop.
+		The public version runs them on the service instead, so the Snowflake key never leaves it.
+	</p>
+
+	<h2>Guardrails</h2>
+	<p>
+		The most important guardrail is the database role, because Snowflake enforces it no matter what
+		SQL the model writes. On top of that, the service rejects anything that isn't a single SELECT
+		statement, caps results at 1,000 rows, and stops any query after 30 seconds. The agent has no
+		web access and no way to reach anything except those four tools.
+	</p>
+	<p>
+		Cost has guardrails too, since this runs on my own account. Each chat has a 50 cent spending cap
+		that Anthropic enforces, plus limits of six questions per chat, ten per visitor per day, and 200
+		for the whole site per day. A typical question costs two to four cents. The Snowflake warehouse
+		has a monthly credit limit and shuts itself off when it's idle.
+	</p>
+	<p>
+		It still makes mistakes sometimes, the same way a new analyst would. That's why every query is
+		visible. If an answer looks off, open the step and check the SQL.
+	</p>
+
+	<h2>The Code</h2>
+	<p>
+		Everything is on GitHub in <a href={REPO}>riverside-coffee-demo</a>: the data generator, the
+		dbt project, the MCP server, the chat service, and the setup scripts for Snowflake. I'm also
+		building a dashboard and a weekly report on the same tables, and I'll link them here when they're
+		live. If you have questions about any of it, reach out on LinkedIn.
+	</p>
+</Layout>
+
+<style>
+	.chat {
+		--s1: #2a78d6;
+		--s2: #eb6834;
+		--s3: #1baf7a;
+		--s4: #eda100;
+		--s5: #e87ba4;
+		--s6: #008300;
+		--error: #b3261e;
+		margin: 1.5em 0 2.5em;
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		background: var(--card);
+		box-shadow: var(--shadow);
+		font-size: 16px;
+		line-height: 1.55;
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .chat {
+			--s1: #3987e5;
+			--s2: #d95926;
+			--s3: #199e70;
+			--s4: #c98500;
+			--s5: #d55181;
+			--s6: #0ca30c;
+			--error: #f2b8b5;
+		}
+	}
+	:global(:root[data-theme='dark']) .chat {
+		--s1: #3987e5;
+		--s2: #d95926;
+		--s3: #199e70;
+		--s4: #c98500;
+		--s5: #d55181;
+		--s6: #0ca30c;
+		--error: #f2b8b5;
+	}
+	.chat-log {
+		min-height: 220px;
+		max-height: 600px;
+		overflow-y: auto;
+		padding: 16px 16px 4px;
+	}
+	.chat-hint {
+		color: var(--muted);
+		font-size: 15px;
+		margin: 0 0 10px;
+	}
+	.suggestions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+	.suggestions button {
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--text);
+		border-radius: 999px;
+		padding: 6px 12px;
+		font: inherit;
+		font-size: 14px;
+		line-height: 1.4;
+		text-align: left;
+		cursor: pointer;
+	}
+	.suggestions button:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.chat :global(.msg) {
+		margin: 0 0 16px;
+	}
+	.chat :global(.msg.user) {
+		background: var(--chip-bg);
+		color: var(--text);
+		border-radius: 12px;
+		padding: 8px 14px;
+		margin-left: 15%;
+	}
+	.chat :global(.msg.bot p) {
+		margin: 0 0 10px;
+	}
+	.chat :global(.msg.bot ul),
+	.chat :global(.msg.bot ol) {
+		margin: 0 0 10px;
+		padding-left: 22px;
+	}
+	.chat :global(.msg.bot table) {
+		font-size: 14px;
+		margin: 6px 0 12px;
+	}
+	.chat :global(.msg.bot th),
+	.chat :global(.msg.bot td) {
+		padding: 5px 9px;
+	}
+	.chat :global(details.step) {
+		color: var(--muted);
+		font-size: 14px;
+		margin: 4px 0;
+	}
+	.chat :global(details.step summary) {
+		cursor: pointer;
+	}
+	.chat :global(details.step pre) {
+		background: var(--surface);
+		color: var(--text);
+		padding: 10px;
+		margin: 6px 0;
+		font-size: 13px;
+		white-space: pre-wrap;
+	}
+	.chat :global(.status) {
+		color: var(--muted);
+		font-size: 14px;
+		font-style: italic;
+	}
+	.chat :global(.error) {
+		color: var(--error);
+		font-size: 15px;
+	}
+	.chat :global(.chart) {
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		padding: 12px;
+		margin: 10px 0;
+	}
+	.chat :global(.chart h3) {
+		font-family: var(--font-body);
+		font-size: 15px;
+		margin: 0 0 6px;
+	}
+	.chat :global(.chart svg) {
+		width: 100%;
+		height: auto;
+		display: block;
+	}
+	.chat :global(.chart .grid) {
+		stroke: var(--border);
+	}
+	.chat :global(.chart .axis) {
+		fill: var(--muted);
+		font-size: 11px;
+	}
+	.chat :global(.legend) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		font-size: 13px;
+		color: var(--muted);
+		margin-bottom: 4px;
+	}
+	.chat :global(.legend i) {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		margin-right: 5px;
+	}
+	.chat-form {
+		display: flex;
+		gap: 8px;
+		padding: 12px 16px 8px;
+		border-top: 1px solid var(--border);
+	}
+	.chat-form textarea {
+		flex: 1;
+		resize: none;
+		font: inherit;
+		padding: 10px 12px;
+		border-radius: 10px;
+		border: 1px solid var(--border);
+		background: var(--bg);
+		color: var(--text);
+	}
+	.chat-form button {
+		border: 0;
+		border-radius: 10px;
+		padding: 0 18px;
+		background: var(--accent);
+		color: var(--bg);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.chat-form button:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	.chat-meta {
+		margin: 0;
+		padding: 0 16px 12px;
+		font-size: 13px;
+		color: var(--muted);
+	}
+</style>
+
+<script>
+	const root = document.getElementById('chat') as HTMLElement;
+	// window.RIVERSIDE_API overrides the address, for testing against a local copy of the service.
+	const api = () => (window as any).RIVERSIDE_API || root.dataset.api || '';
+	const logEl = document.getElementById('chat-log') as HTMLElement;
+	const q = document.getElementById('chat-q') as HTMLTextAreaElement;
+	const sendBtn = document.getElementById('chat-send') as HTMLButtonElement;
+	const meta = document.getElementById('chat-meta') as HTMLElement;
+	const suggestions = document.getElementById('suggestions') as HTMLElement;
+	let chatId: string | null = null;
+	let busy = false;
+
+	type Chart = {
+		type: 'line' | 'bar';
+		title: string;
+		y_format: string;
+		has_series: boolean;
+		rows: { x: string; y: number; series?: string }[];
+	};
+
+	const esc = (s: string) =>
+		String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+	const inline = (s: string) =>
+		esc(s)
+			.replace(/`([^`]+)`/g, '<code>$1</code>')
+			.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+	// Small Markdown subset: paragraphs, lists, pipe tables, bold, code. Everything is escaped first.
+	function markdown(text: string) {
+		const lines = text.split('\n');
+		const out: string[] = [];
+		const isRow = (l: string) => /^\s*\|.*\|\s*$/.test(l);
+		const isItem = (l: string) => /^\s*(?:[-*]|\d+\.)\s+/.test(l);
+		for (let i = 0; i < lines.length; i++) {
+			const line = lines[i];
+			if (isRow(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+				const cells = (l: string) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => inline(c.trim()));
+				let html = '<table><thead><tr>' + cells(line).map((c) => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+				i += 2;
+				while (i < lines.length && isRow(lines[i])) {
+					html += '<tr>' + cells(lines[i]).map((c) => `<td>${c}</td>`).join('') + '</tr>';
+					i++;
+				}
+				out.push(html + '</tbody></table>');
+				i--;
+				continue;
+			}
+			if (isItem(line)) {
+				const ordered = /^\s*\d+\./.test(line);
+				let html = ordered ? '<ol>' : '<ul>';
+				while (i < lines.length && isItem(lines[i])) {
+					html += '<li>' + inline(lines[i].replace(/^\s*(?:[-*]|\d+\.)\s+/, '')) + '</li>';
+					i++;
+				}
+				out.push(html + (ordered ? '</ol>' : '</ul>'));
+				i--;
+				continue;
+			}
+			const h = line.match(/^#{1,4}\s+(.*)$/);
+			if (h) out.push(`<p><strong>${inline(h[1])}</strong></p>`);
+			else if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+		}
+		return out.join('');
+	}
+
+	function fmt(v: number, kind: string) {
+		if (v === 0) return kind === 'currency' ? '$0' : '0';
+		const k = (n: number) => (n / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + 'K';
+		if (kind === 'currency') return Math.abs(v) >= 1000 ? '$' + k(v) : '$' + v.toFixed(2);
+		if (kind === 'percent') return (v * 100).toFixed(1) + '%';
+		return Math.abs(v) >= 1000 ? k(v) : v.toLocaleString();
+	}
+
+	function chartEl(c: Chart) {
+		const box = document.createElement('div');
+		box.className = 'chart';
+		const series = c.has_series ? [...new Set(c.rows.map((r) => r.series ?? ''))] : [''];
+		const xs = [...new Set(c.rows.map((r) => String(r.x)))];
+		// Numbers sort as numbers; dates (YYYY-MM-DD) and names sort as text. Bars keep query order.
+		const numeric = xs.every((v) => v !== '' && !isNaN(Number(v)));
+		if (c.type === 'line') xs.sort(numeric ? (a, b) => Number(a) - Number(b) : undefined);
+		const find = (xv: string, s: string) =>
+			c.rows.find((r) => String(r.x) === xv && (!c.has_series || (r.series ?? '') === s));
+		const W = 640, H = 260, L = 56, B = 30, T = 10, R = 8;
+		const pw = W - L - R, ph = H - B - T;
+		const vals = c.rows.map((r) => r.y);
+		const max = Math.max(0, ...vals), min = Math.min(0, ...vals);
+		const span = max - min || 1;
+		const y = (v: number) => T + ph - ((v - min) / span) * ph;
+		let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title)}">`;
+		for (let k = 0; k <= 4; k++) {
+			const v = min + (span * k) / 4, yy = y(v);
+			svg += `<line class="grid" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/><text class="axis" x="${L - 6}" y="${yy + 4}" text-anchor="end">${fmt(v, c.y_format)}</text>`;
+		}
+		const every = Math.ceil(xs.length / 8);
+		if (c.type === 'line') {
+			const x = (i: number) => L + (xs.length === 1 ? pw / 2 : (i / (xs.length - 1)) * pw);
+			series.forEach((s, si) => {
+				const pts = xs
+					.map((xv, i) => {
+						const r = find(xv, s);
+						return r ? ([x(i), y(r.y), r] as const) : null;
+					})
+					.filter((p) => p !== null);
+				svg += `<polyline fill="none" stroke="var(--s${si + 1})" stroke-width="2" points="${pts.map((p) => p[0] + ',' + p[1]).join(' ')}"/>`;
+				pts.forEach((p) => {
+					svg += `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="transparent"><title>${esc((s ? s + ', ' : '') + p[2].x + ': ' + fmt(p[2].y, c.y_format))}</title></circle>`;
+				});
+			});
+			xs.forEach((xv, i) => {
+				if (i % every === 0 || i === xs.length - 1)
+					svg += `<text class="axis" x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(xv.slice(0, 10))}</text>`;
+			});
+		} else {
+			const slot = pw / xs.length, bw = (slot * 0.7) / series.length;
+			xs.forEach((xv, i) => {
+				series.forEach((s, si) => {
+					const r = find(xv, s);
+					if (!r) return;
+					const bx = L + i * slot + slot * 0.15 + si * bw;
+					const top = y(Math.max(0, r.y)), bottom = y(Math.min(0, r.y));
+					svg += `<rect x="${bx}" y="${top}" width="${Math.max(1, bw - 2)}" height="${Math.max(1, bottom - top)}" rx="3" fill="var(--s${si + 1})"><title>${esc((s ? s + ', ' : '') + xv + ': ' + fmt(r.y, c.y_format))}</title></rect>`;
+				});
+				if (i % every === 0)
+					svg += `<text class="axis" x="${L + i * slot + slot / 2}" y="${H - 8}" text-anchor="middle">${esc(xv.slice(0, 14))}</text>`;
+			});
+		}
+		svg += '</svg>';
+		const legend = c.has_series
+			? `<div class="legend">${series.map((s, i) => `<span><i style="background:var(--s${i + 1})"></i>${esc(s)}</span>`).join('')}</div>`
+			: '';
+		box.innerHTML = `<h3>${esc(c.title)}</h3>${legend}${svg}`;
+		return box;
+	}
+
+	// Follow the answer as it streams, unless the reader has scrolled up to look at something.
+	let follow = true;
+	logEl.addEventListener('scroll', () => {
+		follow = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
+	});
+	const toBottom = () => {
+		if (follow) logEl.scrollTop = logEl.scrollHeight;
+	};
+
+	function add(cls: string, html: string) {
+		const d = document.createElement('div');
+		d.className = 'msg ' + cls;
+		d.innerHTML = html;
+		logEl.appendChild(d);
+		follow = true;
+		toBottom();
+		return d;
+	}
+
+	async function ensureChat() {
+		if (chatId) return;
+		const r = await fetch(api() + '/api/chats', { method: 'POST' });
+		const body = await r.json().catch(() => ({}));
+		if (!r.ok) throw new Error(body.detail || "Couldn't start a chat. Please try again in a minute.");
+		chatId = body.chat_id;
+		meta.textContent = `${body.questions_left} questions left in this chat.`;
+	}
+
+	async function ask(text: string) {
+		if (busy || !text.trim()) return;
+		busy = true;
+		sendBtn.disabled = true;
+		q.value = '';
+		suggestions.parentElement?.querySelector('.chat-hint')?.remove();
+		suggestions.remove();
+		add('user', esc(text));
+		const bot = add('bot', '<div class="status">Starting a chat...</div>');
+		const status = bot.querySelector('.status') as HTMLElement;
+		const texts: Record<string, HTMLElement> = {};
+		const raw: Record<string, string> = {};
+		const before = (el: Node) => {
+			bot.insertBefore(el, status);
+			toBottom();
+		};
+		try {
+			await ensureChat();
+			const r = await fetch(`${api()}/api/chats/${chatId}/messages`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ text }),
+			});
+			if (!r.ok || !r.body) {
+				const b = await r.json().catch(() => ({}));
+				if (r.status === 404) chatId = null;
+				throw new Error(b.detail || 'Something went wrong. Please try again.');
+			}
+			const reader = r.body.getReader();
+			const dec = new TextDecoder();
+			let buf = '';
+			for (;;) {
+				const { value, done } = await reader.read();
+				if (done) break;
+				buf += dec.decode(value, { stream: true });
+				let cut;
+				while ((cut = buf.indexOf('\n\n')) >= 0) {
+					const chunk = buf.slice(0, cut);
+					buf = buf.slice(cut + 2);
+					const ev = (chunk.match(/^event: (.*)$/m) || [])[1];
+					const data = JSON.parse((chunk.match(/^data: (.*)$/m) || [])[1] || '{}');
+					if (ev === 'status') status.textContent = data.text;
+					else if (ev === 'tool') {
+						status.textContent = data.label + '...';
+						if (data.sql) {
+							const d = document.createElement('details');
+							d.className = 'step';
+							d.innerHTML = `<summary>${esc(data.label)} (show SQL)</summary><pre><code>${esc(data.sql)}</code></pre>`;
+							before(d);
+						}
+					} else if (ev === 'text_delta' || ev === 'text') {
+						if (!texts[data.id]) {
+							texts[data.id] = document.createElement('div');
+							raw[data.id] = '';
+							before(texts[data.id]);
+						}
+						raw[data.id] = ev === 'text' ? data.text : raw[data.id] + data.text;
+						texts[data.id].innerHTML = markdown(raw[data.id]);
+						toBottom();
+					} else if (ev === 'chart') before(chartEl(data));
+					else if (ev === 'error') {
+						const e = document.createElement('p');
+						e.className = 'error';
+						e.textContent = data.text;
+						before(e);
+					} else if (ev === 'done') {
+						status.remove();
+						if (data.questions_left > 0) meta.textContent = `${data.questions_left} questions left in this chat.`;
+						else {
+							meta.textContent = 'This chat is finished. Reload the page to start a new one.';
+							chatId = null;
+						}
+					}
+				}
+			}
+		} catch (e) {
+			status.className = 'error';
+			status.textContent =
+				e instanceof TypeError ? "Couldn't reach the chat service. Please try again in a minute." : (e as Error).message;
+		} finally {
+			busy = false;
+			sendBtn.disabled = false;
+			toBottom();
+		}
+	}
+
+	(document.getElementById('chat-form') as HTMLFormElement).addEventListener('submit', (e) => {
+		e.preventDefault();
+		ask(q.value);
+	});
+	q.addEventListener('keydown', (e) => {
+		if (e.key === 'Enter' && !e.shiftKey) {
+			e.preventDefault();
+			ask(q.value);
+		}
+	});
+	suggestions.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ask(b.textContent || '')));
+</script>
