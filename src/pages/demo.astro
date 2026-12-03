@@ -4,6 +4,7 @@ import Layout from '../layouts/BlogPost.astro';
 // The chat service runs on Render. It holds the Anthropic and Snowflake keys, so this page never sees them.
 const CHAT_API = 'https://riverside-coffee-chat.onrender.com';
 const REPO = 'https://github.com/danimalfoster/riverside-coffee-demo';
+const DASHBOARD = 'https://riverside-coffee-demo-gnxrrqjn62lnr9nsbmqzpq.streamlit.app/';
 ---
 
 <Layout
@@ -118,11 +119,20 @@ const REPO = 'https://github.com/danimalfoster/riverside-coffee-demo';
 		visible. If an answer looks off, open the step and check the SQL.
 	</p>
 
+	<h2>The Dashboard</h2>
+	<p>
+		For comparison, there's also a regular <a href={DASHBOARD}>Riverside Coffee dashboard</a> built in
+		Streamlit on the same tables and the same read-only role. It has sales trends, store rankings,
+		product mix, and a rush-hour heat map. The chatbot is better for one-off questions, and the
+		dashboard is better for the numbers people check every week, so most teams will want both. Free
+		Streamlit apps go to sleep when nobody has visited in a while, so it may take a minute to wake up.
+	</p>
+
 	<h2>The Code</h2>
 	<p>
 		Everything is on GitHub in <a href={REPO}>riverside-coffee-demo</a>: the data generator, the
-		dbt project, the MCP server, the chat service, and the setup scripts for Snowflake. I'm also
-		building a dashboard and a weekly report on the same tables, and I'll link them here when they're
+		dbt project, the MCP server, the chat service, the dashboard, and the setup scripts for
+		Snowflake. I'm also building a weekly report on the same tables, and I'll link it here when it's
 		live. If you have questions about any of it, reach out on LinkedIn.
 	</p>
 </Layout>
