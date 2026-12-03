@@ -172,4 +172,5 @@ questions your team answers over and over, build tools for those, and test them 
 already know are right. You can grow it from there.
 
 If you have questions about any of this, or you're working through something similar, I'd like to hear
-about it. You can find me on [LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75).
+about it. You can find me on [LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75) or by email at
+[danfoster@louisvilledataguy.com](mailto:danfoster@louisvilledataguy.com).

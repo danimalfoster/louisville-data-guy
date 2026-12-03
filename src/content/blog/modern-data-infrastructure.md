@@ -354,4 +354,5 @@ people you need to maintain it.
 The thing that matters most through all of this is trust. A platform is only worth what the business is
 willing to rely on, so deliver something useful early, keep the numbers right, and tell people when
 something breaks before they find it. If you're working through a build like this and want to compare
-notes, you can find me on [LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75).
+notes, you can find me on [LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75) or by email at
+[danfoster@louisvilledataguy.com](mailto:danfoster@louisvilledataguy.com).

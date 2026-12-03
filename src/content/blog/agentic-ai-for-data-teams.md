@@ -250,4 +250,5 @@ it's needed.
 Next up, I'll go deeper on MCP servers, including how I set them up and how the guardrails above work in
 practice. If you have questions about any of this, or you're working through the same decisions at your
 company, I'd like to hear about it. You can find me on
-[LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75).
+[LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75) or by email at
+[danfoster@louisvilledataguy.com](mailto:danfoster@louisvilledataguy.com).

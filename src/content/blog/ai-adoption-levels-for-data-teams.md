@@ -160,4 +160,5 @@ where they need watching, and that's the experience you need before you hand the
 AI, applied correctly, can make a data team a lot more efficient and do better work. But you can't skip
 the due diligence when you're getting started, at any level. If you're working through this at your
 company and want to compare notes, you can find me on
-[LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75).
+[LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75) or by email at
+[danfoster@louisvilledataguy.com](mailto:danfoster@louisvilledataguy.com).

@@ -160,4 +160,5 @@ your candidates for a hosted app.
 The next post in the series, [Four Levels of AI on a Data Team](/blog/ai-adoption-levels-for-data-teams/),
 covers what AI integration looks like at companies with different levels of AI adoption. If you have
 questions about any of this, you can find me on
-[LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75).
+[LinkedIn](https://www.linkedin.com/in/daniel-foster-04536a75) or by email at
+[danfoster@louisvilledataguy.com](mailto:danfoster@louisvilledataguy.com).
