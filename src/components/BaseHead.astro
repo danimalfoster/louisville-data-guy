@@ -60,3 +60,16 @@ const { title, description, image } = Astro.props;
 
 <!-- Twitter -->
 <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+
+<!-- Cloudflare Web Analytics: page views without cookies, so no consent banner is needed.
+     Only in production builds, so local previews don't count as visits. -->
+{
+	import.meta.env.PROD && (
+		<script
+			is:inline
+			defer
+			src="https://static.cloudflareinsights.com/beacon.min.js"
+			data-cf-beacon='{"token": "4f21b4e6d3e24345925b0c74e8b6ec2a"}'
+		/>
+	)
+}
