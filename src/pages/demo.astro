@@ -5,6 +5,7 @@ import Layout from '../layouts/BlogPost.astro';
 const CHAT_API = 'https://riverside-coffee-chat.onrender.com';
 const REPO = 'https://github.com/danimalfoster/riverside-coffee-demo';
 const DASHBOARD = 'https://riverside-coffee-demo-gnxrrqjn62lnr9nsbmqzpq.streamlit.app/';
+const REPORT = `${CHAT_API}/report`;
 ---
 
 <Layout
@@ -119,7 +120,7 @@ const DASHBOARD = 'https://riverside-coffee-demo-gnxrrqjn62lnr9nsbmqzpq.streamli
 		visible. If an answer looks off, open the step and check the SQL.
 	</p>
 
-	<h2>The Dashboard</h2>
+	<h2>The Dashboard and Weekly Report</h2>
 	<p>
 		For comparison, there's also a regular <a href={DASHBOARD}>Riverside Coffee dashboard</a> built in
 		Streamlit on the same tables and the same read-only role. It has sales trends, store rankings,
@@ -127,13 +128,19 @@ const DASHBOARD = 'https://riverside-coffee-demo-gnxrrqjn62lnr9nsbmqzpq.streamli
 		dashboard is better for the numbers people check every week, so most teams will want both. Free
 		Streamlit apps go to sleep when nobody has visited in a while, so it may take a minute to wake up.
 	</p>
+	<p>
+		There's also a <a href={REPORT}>weekly sales report</a>, the kind of one-page summary a lot of
+		managers still want in their inbox on Monday morning. A Python script pulls the week's numbers,
+		compares them with the week before and the same week last year, writes a few plain-English
+		highlights, and builds a single HTML page with the charts drawn right into it, so it works in an
+		email or opened from a file. You can page back through earlier weeks from the links at the top.
+	</p>
 
 	<h2>The Code</h2>
 	<p>
 		Everything is on GitHub in <a href={REPO}>riverside-coffee-demo</a>: the data generator, the
-		dbt project, the MCP server, the chat service, the dashboard, and the setup scripts for
-		Snowflake. I'm also building a weekly report on the same tables, and I'll link it here when it's
-		live. If you have questions about any of it, reach out on
+		dbt project, the MCP server, the chat service, the dashboard, the weekly
+		report, and the setup scripts for Snowflake. If you have questions about any of it, reach out on
 		<a href="https://www.linkedin.com/in/daniel-foster-04536a75">LinkedIn</a> or by email at
 		<a href="mailto:danfoster@louisvilledataguy.com">danfoster@louisvilledataguy.com</a>.
 	</p>
