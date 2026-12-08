@@ -9,7 +9,9 @@ import HeaderLink from './HeaderLink.astro';
 		<div class="internal-links">
 			<HeaderLink href="/blog/">Blog</HeaderLink>
 			<HeaderLink href="/glossary/">Glossary</HeaderLink>
-			<HeaderLink href="/demo/">Demo</HeaderLink>
+			<HeaderLink href="/demo/" exact>AI Demo</HeaderLink>
+			<HeaderLink href="/demo/dashboard/">Web App Dashboard Demo</HeaderLink>
+			<HeaderLink href="/demo/weekly-report/">HTML Dashboard Demo</HeaderLink>
 			<HeaderLink href="/about/">About</HeaderLink>
 			<a href="/search/" class="icon-btn" aria-label="Search" title="Search">
 				<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -55,7 +57,8 @@ import HeaderLink from './HeaderLink.astro';
 		border-bottom: 1px solid var(--border);
 	}
 	nav {
-		width: 700px;
+		/* As wide as the home page, so all the links fit on one line on a desktop screen. */
+		width: 1140px;
 		max-width: calc(100% - 2em);
 		margin: auto;
 		padding: 0 1em;
@@ -77,7 +80,8 @@ import HeaderLink from './HeaderLink.astro';
 	.internal-links {
 		display: flex;
 		align-items: center;
-		gap: 1.1em;
+		flex-wrap: wrap;
+		gap: 0 1.1em;
 	}
 	nav :global(.internal-links a) {
 		color: var(--text);
@@ -123,9 +127,18 @@ import HeaderLink from './HeaderLink.astro';
 			display: none;
 		}
 	}
+	/* Below desktop width the links wrap onto more lines, so keep each line short. */
+	@media (max-width: 900px) {
+		.brand {
+			padding: 0.7em 0 0.2em;
+		}
+		nav :global(.internal-links a) {
+			padding: 0.45em 0;
+		}
+	}
 	@media (max-width: 480px) {
 		.internal-links {
-			gap: 0.7em;
+			gap: 0 0.7em;
 		}
 	}
 </style>
