@@ -3,10 +3,11 @@ import { Image } from 'astro:assets';
 import headshot from '../assets/daniel-foster.jpg';
 import BaseHead from '../components/BaseHead.astro';
 import ChatDemo from '../components/ChatDemo.astro';
+import DemoEmbed from '../components/DemoEmbed.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import PostList from '../components/PostList.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { DASHBOARD_URL, REPORT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { chipName, getPosts, getTopics } from '../utils/posts';
 
 const recent = (await getPosts()).slice(0, 5);
@@ -20,7 +21,7 @@ const topics = (await getTopics()).slice(0, 12);
 	</head>
 	<body>
 		<Header />
-		<main>
+		<main class="home">
 			<section class="hero">
 				<h1>
 					<a href="/about/" class="hero-name">Dan</a> writes about <em>data management</em> and
@@ -36,60 +37,153 @@ const topics = (await getTopics()).slice(0, 12);
 				</div>
 			</section>
 
-			<section class="demo" aria-labelledby="demo-head">
-				<h2 id="demo-head" class="section-head">Try the AI Chatbot</h2>
-				<p>
-					I built this chatbot to show how an AI assistant can answer questions from company data.
-					It's connected to the sales data for Riverside Coffee Co., a Louisville coffee chain I made
-					up, so every number in it is fake. Ask it something in plain English, like which region
-					has the highest average ticket, and it will look up the tables, write the SQL, run it, and
-					explain what it found.
-				</p>
-				<ChatDemo />
-				<p>
-					Behind the scenes, Claude works through a small set of tools: list the tables, describe a
-					table, run a read-only query, and draw a chart. The tables are built with dbt in Snowflake,
-					and the account it signs in with can only read the finished tables, so it can't change
-					anything. Every answer shows the SQL it ran, so you can check its work. There's more on
-					how it's built and the guardrails around it on the <a href="/demo/">chatbot demo page</a>.
-					The same data also feeds a <a href="/demo/dashboard/">web app dashboard</a> and a
-					<a href="/demo/weekly-report/">weekly HTML report</a>, if you want to compare the
-					chatbot with the more traditional ways of sharing numbers.
-				</p>
-			</section>
+			<div class="content">
+				<section class="reporting" aria-labelledby="reporting-head">
+					<h2 id="reporting-head">Reporting Three Ways</h2>
+					<p>
+						There's more than one way to get numbers in front of the people who need them, and each
+						one fits a different job.
+					</p>
+					<ul class="ways">
+						<li>
+							An AI chatbot answers the question you have right now, in plain English. It's good for
+							the one-off questions nobody built a report for, like how a price change affected
+							orders or which store sells the most oatmeal.
+						</li>
+						<li>
+							A web app dashboard is a page you open and explore, with filters for the dates,
+							regions, and stores you care about. It's good for the numbers a team checks every
+							week, because everyone sees the same measures defined the same way.
+						</li>
+						<li>
+							An HTML dashboard is a single page that shows up on a schedule, like a weekly summary
+							in your inbox on Monday morning. It's good for leaders who want the headline numbers
+							without logging in to anything.
+						</li>
+					</ul>
+					<p>
+						To show all three side by side, I made up a company. Riverside Coffee Co. is a
+						Louisville coffee chain with 16 stores across Downtown, the East End, and the South End,
+						with sales going back to June 2025. Every number is fake. All three demos read the same
+						tables, built with dbt in Snowflake and refreshed every night, so they always agree with
+						each other.
+					</p>
+				</section>
 
-			{
-				topics.length > 0 && (
-					<section class="topics" aria-labelledby="topics-head">
-						<h2 id="topics-head" class="section-head">Topics</h2>
-						<ul class="chips">
-							{topics.map((t) => (
+				<section class="demo" aria-labelledby="chat-head">
+					<h3 id="chat-head">AI Chatbot</h3>
+					<p>
+						Ask it something in plain English, like which region has the highest average ticket,
+						and it will look up the tables, write the SQL, run it, and explain what it found.
+					</p>
+					<ChatDemo />
+					<p>
+						Claude works through a small set of tools: list the tables, describe a table, run a
+						read-only query, and draw a chart. The account it signs in with can only read the
+						finished tables, so it can't change anything, and every answer shows the SQL it ran so
+						you can check its work. See the <a href="/demo/">AI chatbot demo page</a> for how it's
+						built and the guardrails around it.
+					</p>
+				</section>
+
+				<section class="demo" aria-labelledby="dash-head">
+					<h3 id="dash-head">Web App Dashboard</h3>
+					<p>
+						Pick a date range and the regions you care about, and the numbers, charts, and tables
+						update together.
+					</p>
+					<DemoEmbed
+						src={`${DASHBOARD_URL}?embed=true`}
+						title="Riverside Coffee Co. sales dashboard"
+						open={DASHBOARD_URL}
+						height={760}
+						note="If it says the app is asleep, wake it up and give it a minute."
+						inline
+					/>
+					<p>
+						It's built with Streamlit, a Python library that turns a script into a web app, so
+						there's no separate front end to build. It signs in with the same read-only account as
+						the chatbot and caches results for an hour, so the filters are quick. See the
+						<a href="/demo/dashboard/">web app dashboard demo page</a> for how it's built.
+					</p>
+				</section>
+
+				<section class="demo" aria-labelledby="html-head">
+					<h3 id="html-head">HTML Dashboard</h3>
+					<p>
+						A one-page summary of last week, compared with the week before and the same week last
+						year. Use the links at the top to page back through earlier weeks.
+					</p>
+					<DemoEmbed
+						src={REPORT_URL}
+						title="Riverside Coffee Co. weekly sales report"
+						open={REPORT_URL}
+						height={900}
+						inline
+					/>
+					<p>
+						A Python script pulls the weekly numbers and fills in an HTML template. The charts are
+						drawn right into the page, with no JavaScript, so the same file works in an email, a
+						shared folder, or a printout. A new week shows up every Monday. See the
+						<a href="/demo/weekly-report/">HTML dashboard demo page</a> for how it's built.
+					</p>
+				</section>
+			</div>
+
+			<aside class="sidebar">
+				<h2 class="section-head">Latest writing</h2>
+				{recent.length === 0 ? <p>The first posts are on their way.</p> : <PostList posts={recent} />}
+				<p class="all-posts"><a href="/blog/">All posts →</a></p>
+
+				{
+					topics.length > 0 && (
+						<section class="topics" aria-labelledby="topics-head">
+							<h2 id="topics-head" class="section-head">Topics</h2>
+							<ul class="chips">
+								{topics.map((t) => (
+									<li>
+										<a class="chip" href={`/glossary/${t.id}/`}>
+											{chipName(t.term)} <span class="count">{t.count}</span>
+										</a>
+									</li>
+								))}
 								<li>
-									<a class="chip" href={`/glossary/${t.id}/`}>
-										{chipName(t.term)} <span class="count">{t.count}</span>
+									<a class="chip all" href="/glossary/">
+										All glossary terms →
 									</a>
 								</li>
-							))}
-							<li>
-								<a class="chip all" href="/glossary/">
-									All glossary terms →
-								</a>
-							</li>
-						</ul>
-					</section>
-				)
-			}
-
-			<h2 class="section-head">Latest writing</h2>
-			{recent.length === 0 ? <p>The first posts are on their way.</p> : <PostList posts={recent} />}
-			<p class="all-posts"><a href="/blog/">All posts →</a></p>
+							</ul>
+						</section>
+					)
+				}
+			</aside>
 		</main>
 		<Footer />
 	</body>
 </html>
 <style>
+	main.home {
+		width: 1140px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 320px;
+		grid-template-areas:
+			'hero sidebar'
+			'content sidebar';
+		grid-template-rows: auto 1fr;
+		column-gap: 3em;
+	}
 	.hero {
+		grid-area: hero;
 		margin: 0.5em 0 2.5em;
+	}
+	.content {
+		grid-area: content;
+		min-width: 0;
+	}
+	.sidebar {
+		grid-area: sidebar;
+		align-self: start;
+		padding-top: 0.6em;
 	}
 	.hero h1 {
 		font-size: 2.9em;
@@ -129,14 +223,44 @@ const topics = (await getTopics()).slice(0, 12);
 		flex: none;
 		object-fit: cover;
 	}
+	.reporting h2 {
+		margin: 0 0 0.5em;
+	}
+	.ways {
+		padding-left: 1.2em;
+	}
+	.ways li {
+		margin-bottom: 0.6em;
+	}
 	.demo {
-		margin-bottom: 2.5em;
+		margin-top: 2.5em;
+		padding-top: 2em;
+		border-top: 1px solid var(--border);
+	}
+	.demo h3 {
+		margin: 0 0 0.4em;
 	}
 	.demo > p {
 		color: var(--text);
 	}
+	/* Post cards are narrower in the side column. */
+	.sidebar :global(.card) {
+		padding: 1em 1.1em 0.9em;
+	}
+	.sidebar :global(.post-title) {
+		font-size: 1.15em;
+	}
+	.sidebar :global(.post-desc) {
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.sidebar :global(.card-foot .chips) {
+		display: none;
+	}
 	.topics {
-		margin-bottom: 2.5em;
+		margin-top: 2.5em;
 	}
 	.chip.all {
 		background: transparent;
@@ -155,6 +279,18 @@ const topics = (await getTopics()).slice(0, 12);
 	.all-posts {
 		margin-top: 1.2em;
 		font-weight: 600;
+	}
+	/* One column on tablets and phones: intro, demos, then posts. */
+	@media (max-width: 1000px) {
+		main.home {
+			display: block;
+			width: 700px;
+		}
+		.sidebar {
+			margin-top: 3em;
+			padding-top: 2em;
+			border-top: 1px solid var(--border);
+		}
 	}
 	@media (max-width: 720px) {
 		.hero h1 {

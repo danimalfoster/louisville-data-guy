@@ -1,14 +1,19 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'a'>;
+type Props = HTMLAttributes<'a'> & {
+	// Only active on this exact page, not on pages below it (/demo/ vs /demo/dashboard/).
+	exact?: boolean;
+};
 
-const { href, class: className, ...props } = Astro.props;
+const { href, class: className, exact = false, ...props } = Astro.props;
 const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
 const subpath = pathname.match(/[^\/]+/g);
 // Compare without trailing slashes so /blog/ is active on /blog/ and on /blog/some-post/.
 const bare = (p: unknown) => String(p ?? '').replace(/\/+$/, '');
-const isActive = bare(href) === bare(pathname) || bare(href) === '/' + (subpath?.[0] || '');
+const isActive =
+	bare(href) === '/' + (subpath?.join('/') || '') ||
+	(!exact && bare(href) === '/' + (subpath?.[0] || ''));
 ---
 
 <a href={href} class:list={[className, { active: isActive }]} {...props}>

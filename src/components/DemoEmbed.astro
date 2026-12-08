@@ -1,18 +1,19 @@
 ---
-// Shows a live demo (the Streamlit dashboard or the weekly report) in a frame that's wider than
-// the text column, with a link to open it on its own.
+// Shows a live demo (the Streamlit dashboard or the HTML dashboard) in a frame with a link to open
+// it on its own. By default the frame is wider than the text column; inline keeps it in the column.
 interface Props {
 	src: string;
 	title: string;
 	open: string;
 	height?: number;
 	note?: string;
+	inline?: boolean;
 }
 
-const { src, title, open, height = 900, note } = Astro.props;
+const { src, title, open, height = 900, note, inline = false } = Astro.props;
 ---
 
-<figure class="embed">
+<figure class:list={['embed', { inline }]}>
 	<iframe src={src} title={title} loading="lazy" style={`height: ${height}px`}></iframe>
 	<figcaption>
 		{note && <span>{note} </span>}
@@ -28,6 +29,12 @@ const { src, title, open, height = 900, note } = Astro.props;
 		left: 50%;
 		transform: translateX(-50%);
 		margin: 1.5em 0 2em;
+	}
+	.embed.inline {
+		width: auto;
+		left: auto;
+		transform: none;
+		margin: 1.2em 0 1.2em;
 	}
 	iframe {
 		display: block;
