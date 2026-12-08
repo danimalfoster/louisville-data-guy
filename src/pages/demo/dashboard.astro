@@ -1,0 +1,69 @@
+---
+import DemoEmbed from '../../components/DemoEmbed.astro';
+import Layout from '../../layouts/BlogPost.astro';
+import { DASHBOARD_URL, DEMO_REPO } from '../../consts';
+
+// ?embed=true hides Streamlit's own toolbar and footer inside the frame.
+const EMBED = `${DASHBOARD_URL}?embed=true`;
+---
+
+<Layout
+	title="Web App Dashboard Demo"
+	description="A live Streamlit dashboard for a made-up Louisville coffee chain, reading dbt models in Snowflake through a read-only role, and how it's built."
+>
+	<p>
+		This is a regular sales dashboard for Riverside Coffee Co., the made-up coffee chain behind my
+		<a href="/demo/">AI chatbot demo</a>. It reads the same tables as the chatbot, and all of the data
+		is fake. Pick a date range and the regions you care about, and the numbers, charts, and tables
+		update together. It's live, so go ahead and click around.
+	</p>
+
+	<DemoEmbed
+		src={EMBED}
+		title="Riverside Coffee Co. sales dashboard"
+		open={DASHBOARD_URL}
+		height={1000}
+		note="If it says the app is asleep, wake it up and give it a minute."
+	/>
+
+	<h2>How It Works</h2>
+	<p>
+		The dashboard is built with Streamlit, a Python library for data apps. You write a Python script
+		that queries the data and lays out the page, and Streamlit turns it into a web app with the
+		buttons, charts, and tables wired up. There's no separate front end to build, which is why it's a
+		popular choice for data teams who want something better than a spreadsheet without taking on a
+		web project.
+	</p>
+	<p>
+		It signs in to Snowflake with the same read-only account as the chatbot, so it can only read the
+		finished dbt tables. The query results are cached for an hour, so changing the filters is quick
+		and doesn't send a new query to Snowflake every time. The four tabs cover the questions a store
+		operations team would ask most often: how sales are trending, which stores are doing best
+		(compared on revenue per day open, so the two newer stores get a fair shake), what's selling, and
+		when the rush hits.
+	</p>
+	<p>
+		It runs for free on Streamlit Community Cloud, and the Snowflake key is stored in Streamlit's
+		secrets, not in the code. A job runs every night to add the previous day's orders and rebuild the
+		dbt models, so the dashboard always runs through yesterday. The free hosting does put the app to
+		sleep when nobody has visited for a while, which is the trade-off for not paying for it.
+	</p>
+
+	<h2>Dashboard or Chatbot</h2>
+	<p>
+		I don't think one replaces the other. A dashboard is the right tool for the numbers people check
+		every week, because everyone sees the same thing, defined the same way, without having to ask. The
+		chatbot is better for the one-off questions a dashboard was never built to answer. Most teams I've
+		worked with need both, and the work underneath them is the same: clean, well-documented tables
+		that you'd trust either one to read.
+	</p>
+
+	<h2>The Code</h2>
+	<p>
+		The dashboard is in the <code>app</code> folder of <a href={DEMO_REPO}>riverside-coffee-demo</a>
+		on GitHub. There's also a <a href="/demo/weekly-report/">weekly HTML report</a> built on the same
+		tables. If you have questions, reach out on
+		<a href="https://www.linkedin.com/in/daniel-foster-04536a75">LinkedIn</a> or by email at
+		<a href="mailto:danfoster@louisvilledataguy.com">danfoster@louisvilledataguy.com</a>.
+	</p>
+</Layout>
