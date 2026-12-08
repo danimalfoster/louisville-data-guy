@@ -1,0 +1,119 @@
+---
+import ChatDemo from '../../components/ChatDemo.astro';
+import Layout from '../../layouts/BlogPost.astro';
+import { DEMO_REPO as REPO } from '../../consts';
+---
+
+<Layout
+	title="AI Chatbot Demo"
+	description="A live AI chatbot demo: ask questions in plain English about a made-up Louisville coffee chain, and a Claude agent answers from Snowflake using the same read-only tools as an MCP server."
+>
+	<p>
+		I built this chatbot to show how an AI assistant can answer questions from company data through
+		a small set of tools, which is the job an MCP server does. It uses the same tools as the MCP
+		server I built for this project, set up a little differently so it can run on a public website
+		(more on that below). The company is Riverside Coffee Co., a coffee chain I made up, with 16 stores around Louisville and sales
+		data going back to June 2025. Every order, product, and customer in it is fake. Ask it
+		something in plain English and a Claude agent will look up the tables, write the SQL, run it on
+		Snowflake, and explain what it found. You can open each step to see the exact query it ran.
+	</p>
+
+	<ChatDemo />
+
+	<h2>How It Works</h2>
+	<p>
+		This is the same setup I write about on this blog, built small enough to run in public. The data
+		moves through these pieces, in order:
+	</p>
+	<ol>
+		<li>
+			A Python script generates the fake orders and loads them into Snowflake, with seasonality, a
+			price increase, two new store openings, and Derby week built in so there's something to find.
+		</li>
+		<li>
+			dbt cleans the raw tables and builds a small star schema (fact tables for orders and order
+			items, dimensions for stores, products, customers, and dates) plus a daily sales summary. The
+			column descriptions in dbt are copied into Snowflake, so the agent can read them.
+		</li>
+		<li>
+			The agent signs in as a reporting user whose role can only read those finished tables. It
+			can't see the raw data, and it can't change anything.
+		</li>
+		<li>
+			A small service on Render runs the conversation. It hands Claude (Sonnet 5.5, through Claude
+			Managed Agents) four tools: list the tables, describe a table, run a SELECT query, and draw a
+			chart. When Claude calls one, the service checks the request, runs it on Snowflake, and sends
+			back the result.
+		</li>
+		<li>This page streams the answer back as it's written.</li>
+	</ol>
+
+	<h2>How This Differs from an MCP Server</h2>
+	<p>
+		An MCP server is a standard way to hand tools to an AI app. You write the tools once, and any app
+		that speaks the Model Context Protocol (Claude Desktop, Claude Code, and a growing list of
+		others) can connect to the server and use them. This project has one. On my computer, Claude
+		Desktop starts it, and I can ask the same questions you can ask here, with the same query tools
+		doing the work. That's the setup I'd recommend for people inside a company, because everyone
+		uses the AI app they already have and the data team maintains one set of tools.
+	</p>
+	<p>
+		A public web page is a different situation. You don't have an MCP app pointed at my server, so
+		the page itself has to be the app. To use the MCP server here, I would have to put it on the
+		internet as its own service and lock it down so only my chatbot could call it, since anyone who
+		found it could otherwise query the database directly. That's another public service to secure,
+		host, and pay for, and it wouldn't change anything you see.
+	</p>
+	<p>
+		So the chat service runs the MCP server's tool code itself, as what Anthropic calls custom
+		tools. Claude asks for a tool, the service runs it, and the service sends back the result. The
+		queries, the read-only checks, and the table descriptions are the same code in both places. This
+		way has a few advantages for a public demo. The Snowflake key stays on one service that's never
+		exposed. The service sees every tool call, so it can show you the SQL, draw the charts, and
+		enforce the limits below. And there's one less thing running that could break or be abused.
+	</p>
+	<p>
+		If I were rolling this out at a company, I'd keep the MCP server as the main way in and use a
+		setup like this one only for a web chat that has to work for people without an AI app.
+	</p>
+
+	<h2>Guardrails</h2>
+	<p>
+		The most important guardrail is the database role, because Snowflake enforces it no matter what
+		SQL the model writes. On top of that, the service rejects anything that isn't a single SELECT
+		statement, caps results at 1,000 rows, and stops any query after 30 seconds. The agent has no
+		web access and no way to reach anything except those four tools.
+	</p>
+	<p>
+		Cost has guardrails too, since this runs on my own account. Each chat has a 50 cent spending cap
+		that Anthropic enforces, plus limits of six questions per chat, ten per visitor per day, and 200
+		for the whole site per day. A typical question costs two to four cents. The Snowflake warehouse
+		has a monthly credit limit and shuts itself off when it's idle.
+	</p>
+	<p>
+		It still makes mistakes sometimes, the same way a new analyst would. That's why every query is
+		visible. If an answer looks off, open the step and check the SQL.
+	</p>
+
+	<h2>The Dashboard and Weekly Report</h2>
+	<p>
+		For comparison, there's also a regular <a href="/demo/dashboard/">web app dashboard</a> built in
+		Streamlit on the same tables and the same read-only role. It has sales trends, store rankings,
+		product mix, and a rush-hour heat map. The chatbot is better for one-off questions, and the
+		dashboard is better for the numbers people check every week, so most teams will want both.
+	</p>
+	<p>
+		There's also a <a href="/demo/weekly-report/">weekly HTML report</a>, the kind of one-page
+		summary a lot of managers still want in their inbox on Monday morning. Each of those pages shows
+		the real thing and explains how it's built.
+	</p>
+
+	<h2>The Code</h2>
+	<p>
+		Everything is on GitHub in <a href={REPO}>riverside-coffee-demo</a>: the data generator, the
+		dbt project, the MCP server, the chat service, the dashboard, the weekly
+		report, and the setup scripts for Snowflake. If you have questions about any of it, reach out on
+		<a href="https://www.linkedin.com/in/daniel-foster-04536a75">LinkedIn</a> or by email at
+		<a href="mailto:danfoster@louisvilledataguy.com">danfoster@louisvilledataguy.com</a>.
+	</p>
+</Layout>

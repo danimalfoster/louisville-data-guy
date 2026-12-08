@@ -1,0 +1,58 @@
+---
+import DemoEmbed from '../../components/DemoEmbed.astro';
+import Layout from '../../layouts/BlogPost.astro';
+import { DEMO_REPO, REPORT_URL } from '../../consts';
+---
+
+<Layout
+	title="Weekly HTML Report Demo"
+	description="A live weekly sales report for a made-up Louisville coffee chain: one self-contained HTML page built by Python from dbt models in Snowflake, and how it's built."
+>
+	<p>
+		Plenty of managers don't want to open a dashboard. They want a short summary waiting for them on
+		Monday morning that tells them how last week went. This is that report for Riverside Coffee Co.,
+		the made-up coffee chain behind my <a href="/demo/">AI chatbot demo</a>, and all of the data is
+		fake. It always shows the latest full week, Monday through Sunday, and you can page back through
+		earlier weeks with the links at the top.
+	</p>
+
+	<DemoEmbed src={REPORT_URL} title="Riverside Coffee Co. weekly sales report" open={REPORT_URL} height={1500} />
+
+	<h2>How It Works</h2>
+	<p>
+		A Python script pulls the weekly numbers from the same dbt tables the chatbot and dashboard use,
+		through the same read-only account. It compares each week with the week before and with the same
+		week last year, and it only compares full weeks, so a partial week never shows up as a giant swing.
+		The highlights at the top are written by plain Python rules (biggest mover, newest stores, holiday
+		weeks), not by AI, so they say the same thing every time the report runs.
+	</p>
+	<p>
+		The page itself comes from an HTML template. The charts are drawn right into the page as SVG, and
+		there's no JavaScript and nothing loaded from anywhere else. That's on purpose. The same file can
+		be attached to an email, dropped in a shared folder, printed, or opened from a laptop with no
+		internet connection, and it looks the same everywhere.
+	</p>
+	<p>
+		The live version is served by the same small service that runs the chatbot. It reads Snowflake at
+		most once an hour and builds every week's page from that copy, so paging through old weeks doesn't
+		cost anything extra. A job runs every night to add the previous day's orders, and a new week shows
+		up each Monday once the Sunday before it is loaded.
+	</p>
+
+	<h2>Why an HTML Report</h2>
+	<p>
+		It's the least exciting piece of this demo, and in my experience it's often the most used. A
+		report like this meets people where they already are, which is their inbox, and it builds trust in
+		the numbers because it shows up on time every week and says the same thing for everyone. This demo
+		doesn't send email, but sending the file on a schedule is the easy part once the report exists.
+	</p>
+
+	<h2>The Code</h2>
+	<p>
+		The report is in the <code>reports</code> folder of <a href={DEMO_REPO}>riverside-coffee-demo</a>
+		on GitHub. There's also a <a href="/demo/dashboard/">web app dashboard</a> built on the same
+		tables. If you have questions, reach out on
+		<a href="https://www.linkedin.com/in/daniel-foster-04536a75">LinkedIn</a> or by email at
+		<a href="mailto:danfoster@louisvilledataguy.com">danfoster@louisvilledataguy.com</a>.
+	</p>
+</Layout>

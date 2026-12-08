@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import headshot from '../assets/daniel-foster.jpg';
 import BaseHead from '../components/BaseHead.astro';
+import ChatDemo from '../components/ChatDemo.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import PostList from '../components/PostList.astro';
@@ -33,6 +34,28 @@ const topics = (await getTopics()).slice(0, 12);
 						<span class="hero-links"><a href="/about/">More about me</a> · <a href="/rss.xml">RSS</a></span>
 					</p>
 				</div>
+			</section>
+
+			<section class="demo" aria-labelledby="demo-head">
+				<h2 id="demo-head" class="section-head">Try the AI Chatbot</h2>
+				<p>
+					I built this chatbot to show how an AI assistant can answer questions from company data.
+					It's connected to the sales data for Riverside Coffee Co., a Louisville coffee chain I made
+					up, so every number in it is fake. Ask it something in plain English, like which region
+					has the highest average ticket, and it will look up the tables, write the SQL, run it, and
+					explain what it found.
+				</p>
+				<ChatDemo />
+				<p>
+					Behind the scenes, Claude works through a small set of tools: list the tables, describe a
+					table, run a read-only query, and draw a chart. The tables are built with dbt in Snowflake,
+					and the account it signs in with can only read the finished tables, so it can't change
+					anything. Every answer shows the SQL it ran, so you can check its work. There's more on
+					how it's built and the guardrails around it on the <a href="/demo/">chatbot demo page</a>.
+					The same data also feeds a <a href="/demo/dashboard/">web app dashboard</a> and a
+					<a href="/demo/weekly-report/">weekly HTML report</a>, if you want to compare the
+					chatbot with the more traditional ways of sharing numbers.
+				</p>
 			</section>
 
 			{
@@ -105,6 +128,12 @@ const topics = (await getTopics()).slice(0, 12);
 		border-radius: 50%;
 		flex: none;
 		object-fit: cover;
+	}
+	.demo {
+		margin-bottom: 2.5em;
+	}
+	.demo > p {
+		color: var(--text);
 	}
 	.topics {
 		margin-bottom: 2.5em;
