@@ -1,0 +1,79 @@
+---
+import Layout from '../../layouts/BlogPost.astro';
+import WeeklyVideo from '../../components/WeeklyVideo.astro';
+import { DEMO_REPO } from '../../consts';
+---
+
+<Layout
+	title="AI Video Demo"
+	description="A weekly sales video for a made-up Louisville coffee chain: Claude writes the script from dbt models in Snowflake through an MCP server, a Google voice reads it, and Remotion renders it. How it's built and the guardrails around it."
+>
+	<p>
+		Some people would rather watch something for a minute than read a report. This video covers last
+		week at Riverside Coffee Co., the made-up coffee chain behind my <a href="/demo/">AI chatbot
+		demo</a>, and all of the data is fake. A new one comes out every Monday: the headline numbers,
+		the last 13 weeks of sales, the stores and categories that moved, and the busiest hours of the day.
+	</p>
+
+	<WeeklyVideo />
+
+	<h2>How It's Built</h2>
+	<p>
+		The whole thing runs as a scheduled job on GitHub Actions every Monday morning, after the nightly
+		refresh has loaded Sunday's sales. The first step pulls the week's numbers through the same
+		read-only MCP server the chatbot uses, from the same dbt tables in Snowflake, so the video always
+		agrees with the chatbot, the web app dashboard, and the HTML dashboard.
+	</p>
+	<p>
+		From there, Claude writes the script through the Claude API. It gets the week's numbers and a list
+		of placeholders it's allowed to use, like one for net revenue and one for the change from last
+		week, and it writes one short sentence for each part of the video. Once the script passes its
+		checks, a Google Cloud voice reads it out loud, with every number spelled out so the voice says
+		"thirty-one thousand six hundred seventy-four" instead of reading the digits in pieces.
+		Remotion, a tool that builds video from React code, then draws the charts, lines them up with the
+		voice, and adds a quiet music track.
+	</p>
+	<p>
+		The finished video goes to Cloudflare R2 as a draft, and the job stops. I get an email from GitHub
+		with a link to the draft and the script, and nothing goes live until I approve it. Once I do, the
+		video moves to its public spot and this page picks it up automatically, without rebuilding the
+		site.
+	</p>
+
+	<h2>Guardrails</h2>
+	<p>
+		The main rule is that Claude never types a number. Every figure in the script is a placeholder
+		that gets filled in from the data, and a check fails the run if a digit shows up anywhere else.
+		That way a wrong number can't come from the AI. If a number is wrong, it's wrong in the data,
+		which is where I'd want to find and fix it anyway.
+	</p>
+	<p>
+		The check also catches a few things that are easy to get wrong when writing for the ear. The script
+		only mentions a percentage change when it's big enough to matter (2% for chain-wide weekly numbers,
+		3% for a category, 5% for a store or the year-over-year change), so a 0.4% move is just "about
+		flat." It can't say "fell" in front of a number that already has a minus sign, which would come out
+		as "fell minus 9.5 percent." And it has to talk about the company in the third person, with no hype
+		words. If Claude's first draft breaks a rule, it gets the list of problems and one more try, and if
+		the second draft fails too, the run stops and nothing is recorded.
+	</p>
+	<p>
+		The approval step is the last guardrail. Claude has written a solid script on the first try every
+		time so far, but this is a demo of putting AI in front of people, and I'd rather read it before it
+		goes out. Once I trust it for a few months, removing the approval is a one-line change.
+	</p>
+
+	<h2>What It Costs</h2>
+	<p>
+		Very little. Claude's part is a few cents a week, the voice is well inside Google's free tier, and
+		a year of videos fits easily in R2's free storage. The job takes about ten minutes of GitHub Actions
+		time, which is free for a public repository.
+	</p>
+
+	<h2>The Code</h2>
+	<p>
+		Everything is in the <code>video</code> folder of <a href={DEMO_REPO}>riverside-coffee-demo</a> on
+		GitHub, and the schedule is in <code>.github/workflows/weekly-video.yml</code>. If you have
+		questions, reach out on <a href="https://www.linkedin.com/in/daniel-foster-04536a75">LinkedIn</a> or
+		by email at <a href="mailto:danfoster@louisvilledataguy.com">danfoster@louisvilledataguy.com</a>.
+	</p>
+</Layout>
