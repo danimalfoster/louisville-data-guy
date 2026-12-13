@@ -1,0 +1,141 @@
+---
+// Plays the latest Riverside Coffee Co. weekly video from Cloudflare R2. The GitHub workflow in
+// riverside-coffee-demo writes videos/latest.json when a new week is approved, and the script below
+// swaps in that week's video and script without rebuilding the blog. The build also reads it, so the
+// page ships with whatever week was latest at deploy time (or the first week, if R2 can't be reached).
+import { VIDEO_BASE } from '../consts';
+
+interface Props {
+	inline?: boolean;
+}
+const { inline = false } = Astro.props;
+
+type Latest = { week_label: string; video: string; transcript: string[] };
+let latest: Latest = {
+	week_label: 'Nov 30 to Dec 6, 2026',
+	video: `${VIDEO_BASE}/videos/2026-11-30.mp4`,
+	transcript: [],
+};
+try {
+	const res = await fetch(`${VIDEO_BASE}/videos/latest.json`);
+	if (res.ok) latest = await res.json();
+} catch {
+	// Build without R2: keep the first week.
+}
+---
+
+<figure class:list={['weekly-video', { inline }]} data-latest={`${VIDEO_BASE}/videos/latest.json`}>
+	<video
+		controls
+		playsinline
+		preload="metadata"
+		src={latest.video}
+		aria-label="Riverside Coffee Co. weekly sales video"
+	></video>
+	<figcaption>
+		<span class="week">Week of <span data-week>{latest.week_label}</span></span>
+		<details>
+			<summary>Read the script</summary>
+			<ol data-script>{latest.transcript.map((line) => <li>{line}</li>)}</ol>
+		</details>
+	</figcaption>
+</figure>
+
+<script>
+	type Latest = { week_label: string; video: string; transcript: string[] };
+
+	// The video opens on a blank background, so show a frame from the title card until someone
+	// presses play, then start from the beginning.
+	const PREVIEW_AT = 2.5;
+	const showPreview = (video: HTMLVideoElement) => {
+		let previewing = false;
+		const jump = () => {
+			if (video.paused && video.played.length === 0) {
+				previewing = true;
+				video.currentTime = PREVIEW_AT;
+			}
+		};
+		video.addEventListener('loadedmetadata', jump);
+		if (video.readyState >= 1) jump();
+		video.addEventListener('play', () => {
+			if (previewing) {
+				previewing = false;
+				video.currentTime = 0;
+			}
+		});
+	};
+
+	for (const fig of document.querySelectorAll<HTMLElement>('.weekly-video')) {
+		const player = fig.querySelector('video');
+		if (player) showPreview(player);
+		const url = fig.dataset.latest;
+		if (!url) continue;
+		fetch(url, { cache: 'no-cache' })
+			.then((r) => (r.ok ? (r.json() as Promise<Latest>) : null))
+			.then((latest) => {
+				if (!latest) return;
+				const video = fig.querySelector('video');
+				// Only swap a video nobody has started, so a refresh of the JSON never interrupts playback.
+				if (video && video.currentSrc !== latest.video && video.paused && video.played.length === 0) {
+					video.src = latest.video;
+				}
+				const week = fig.querySelector('[data-week]');
+				if (week) week.textContent = latest.week_label;
+				const list = fig.querySelector('[data-script]');
+				if (list) {
+					list.replaceChildren(
+						...latest.transcript.map((line) => {
+							const li = document.createElement('li');
+							li.textContent = line;
+							return li;
+						}),
+					);
+				}
+			})
+			.catch(() => {
+				// Keep the week that's already in the page.
+			});
+	}
+</script>
+
+<style>
+	.weekly-video {
+		margin: 1.5em 0 2em;
+	}
+	.weekly-video.inline {
+		margin: 1.2em 0;
+	}
+	video {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		background: #f6f3ee;
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		box-shadow: var(--shadow);
+	}
+	figcaption {
+		margin-top: 0.6em;
+		font-size: 0.85em;
+		color: var(--muted);
+		text-align: center;
+	}
+	details {
+		margin-top: 0.4em;
+		text-align: left;
+	}
+	summary {
+		cursor: pointer;
+		text-align: center;
+	}
+	ol {
+		margin: 0.6em 0 0;
+		padding-left: 1.4em;
+		color: var(--text);
+		font-size: 1.05em;
+	}
+	ol:empty::after {
+		content: 'The script will show here once the video loads.';
+		color: var(--muted);
+	}
+</style>

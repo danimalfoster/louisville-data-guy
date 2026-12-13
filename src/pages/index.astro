@@ -6,6 +6,7 @@ import ChatDemo from '../components/ChatDemo.astro';
 import DemoEmbed from '../components/DemoEmbed.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import WeeklyVideo from '../components/WeeklyVideo.astro';
 import PostList from '../components/PostList.astro';
 import { DASHBOARD_URL, REPORT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { chipName, getPosts, getTopics } from '../utils/posts';
@@ -38,11 +39,35 @@ const topics = (await getTopics()).slice(0, 12);
 			</section>
 
 			<div class="content">
-				<section class="reporting" aria-labelledby="reporting-head">
-					<h2 id="reporting-head">Reporting Three Ways</h2>
+				<section class="democracy" aria-labelledby="democracy-head">
+					<h2 id="democracy-head">AI and the Democracy of Data</h2>
 					<p>
-						There's more than one way to get numbers in front of the people who need them, and each
-						one fits a different job.
+						For most of my career, getting data to business users meant picking from a short list:
+						a dashboard in whatever BI tool the company paid for, or a spreadsheet export. If someone
+						wanted the numbers in a different form, that was a new project, and it went to the back of
+						the queue. AI changes that. With an MCP server sitting on top of clean, well-modeled
+						tables, I can build reporting in whatever format a person actually wants to take it in,
+						whether that's a question typed into a chat, a page they can filter, a summary in their
+						inbox, or a short video they watch on their phone. To me, that's what the democracy of
+						data looks like, because people get the numbers in a form they'll actually use.
+					</p>
+					<p>
+						That moves where the hard work is. When a new report takes an afternoon instead of a
+						sprint, building dashboards and spreadsheets stops being the bottleneck, and the data
+						definitions underneath them become the thing that matters most. AI will write SQL
+						against whatever it finds, so if "net revenue" means one thing in one table and
+						something slightly different in another, you'll get a different answer depending on how
+						the question was asked. Airtight definitions (one agreed meaning for each measure,
+						written down and built into the tables the AI reads from) are what make AI-generated
+						reporting repeatable and correct. That's where I'd put a data team's time now.
+					</p>
+				</section>
+
+				<section class="reporting" aria-labelledby="reporting-head">
+					<h2 id="reporting-head">Reporting Four Ways</h2>
+					<p>
+						Here's what that looks like with four different formats, each one fitting a different
+						job.
 					</p>
 					<ul class="ways">
 						<li>
@@ -60,11 +85,16 @@ const topics = (await getTopics()).slice(0, 12);
 							in your inbox on Monday morning. It's good for leaders who want the headline numbers
 							without logging in to anything.
 						</li>
+						<li>
+							An AI video walks through last week's numbers in under a minute, with a voiceover and
+							charts. It's good for people who would rather watch something quick than read a
+							report, and Claude writes a new script every Monday from the same tables.
+						</li>
 					</ul>
 					<p>
-						To show all three side by side, I made up a company. Riverside Coffee Co. is a
+						To show all four side by side, I made up a company. Riverside Coffee Co. is a
 						Louisville coffee chain with 16 stores across Downtown, the East End, and the South End,
-						with sales going back to June 2025. Every number is fake. All three demos read the same
+						with sales going back to June 2025. Every number is fake. All four demos read the same
 						tables, built with dbt in Snowflake and refreshed every night, so they always agree with
 						each other.
 					</p>
@@ -126,6 +156,23 @@ const topics = (await getTopics()).slice(0, 12);
 						drawn right into the page, with no JavaScript, so the same file works in an email, a
 						shared folder, or a printout. A new week shows up every Monday. See the
 						<a href="/demo/weekly-report/">HTML dashboard demo page</a> for how it's built.
+					</p>
+				</section>
+
+				<section class="demo" aria-labelledby="video-head">
+					<h3 id="video-head">AI Video</h3>
+					<p>
+						Last week at Riverside Coffee Co. in under a minute: the headline numbers, the trend,
+						the stores and categories that moved, and the morning rush.
+					</p>
+					<WeeklyVideo inline />
+					<p>
+						Every Monday, a scheduled job pulls the week's numbers through the same read-only MCP
+						server the chatbot uses. Claude writes the script, but it isn't allowed to type a
+						number, so every figure is filled in from the data and checked before anything is
+						recorded. A Google voice reads it, Remotion turns it into video, and I approve each one
+						before it goes live. See the <a href="/demo/video/">AI video demo page</a> for how it's
+						built.
 					</p>
 				</section>
 			</div>
@@ -223,8 +270,12 @@ const topics = (await getTopics()).slice(0, 12);
 		flex: none;
 		object-fit: cover;
 	}
+	.democracy h2,
 	.reporting h2 {
 		margin: 0 0 0.5em;
+	}
+	.reporting {
+		margin-top: 2.5em;
 	}
 	.ways {
 		padding-left: 1.2em;
